@@ -10,7 +10,7 @@ const GH='https://github.com/akmeir07/';
 /* Mountain camps (the four pins in the hero picture) */
 const stops=[
  {name:'Start: SDU',when:'2024 to 2028',title:'Start: Statistics and Data Science at SDU',text:'Bachelor\'s degree at SDU University in Almaty, graduating in 2028. This is where I learned statistics, probability and Python.',points:['Mathematical statistics and probability theory','Regression analysis','Data analysis in Python with pandas and NumPy'],tags:['Python','pandas','Statistics']},
- {name:'Projects & certificates',when:'2026',title:'Projects and certificates',text:'Three data projects and two certificates.',points:['What drives a company\'s yearly revenue?','Will a graduate get a job related to their studies?','What drives the cost of climate disasters?','Certificates: Power BI, supervised machine learning'],tags:['Python','scikit-learn','Power BI'],link:['#projects','See my projects']},
+ {name:'Projects & certificates',when:'2026',title:'Projects and certificates',text:'Four data projects and two certificates.',points:['What drives a company\'s yearly revenue?','Will a graduate get a job related to their studies?','What drives the cost of climate disasters?','What makes people like and save recipes online? (team project)','Certificates: Power BI, supervised machine learning'],tags:['Python','scikit-learn','Power BI'],link:['#projects','See my projects']},
  {name:'EPAM',when:'Oct to Dec 2026',title:'EPAM Data Analytics training',text:'Three months of practice, mostly in SQL: writing queries to select, clean and check data.',points:['SQL queries in PostgreSQL','Processing and validating data'],tags:['SQL','PostgreSQL']},
  {name:'Goal: data analyst',when:'Next',title:'Goal: working as a data analyst',text:'My next step is a data analytics internship from January 2027, and then a job where I help a team make decisions with data.',points:['Stored procedures and functions in SQL','Scoring and machine learning models','BI dashboards that teams use every day'],tags:['Open to internships'],link:['#contact','Contact me']}
 ];
@@ -18,7 +18,7 @@ const stops=[
 /* Roadmap list */
 const road=[
  ['Start','SDU','2024 to 2028','Statistics and Data Science degree: statistics, probability, Python.'],
- ['Step 1','Projects','2026','Three projects from question to answer, listed below.'],
+ ['Step 1','Projects','2026','Four projects from question to answer, listed below.'],
  ['Step 2','Certificates','2026','Power BI, and supervised machine learning.'],
  ['Step 3','EPAM','Oct to Dec 2026','Data Analytics training with a focus on SQL.'],
  ['Step 4','Internship','From Jan 2027','A data analytics internship on real data.'],
@@ -81,7 +81,18 @@ const projects=[
   learned:'I learned to question a dataset before trusting it: one map was enough to show that a column was not real. I also learned that "worse" can mean different things, so I report money and human losses separately.',
   chart:{title:'Three long-lasting event types caused 81% of all damage',sub:'Total economic impact by event type, 2020 to 2025. Red: event types that last 26 to 28 days on average.',
     axis:'Total economic impact (million US dollars)',max:2500,ticks:[0,500,1000,1500,2000,2500],fmt:v=>Math.round(v).toLocaleString('en-US'),
-    rows:[['Heatwave',2157.02,1],['Drought',1336.11,1],['Cold wave',1212.6,1],['Flood',309.94],['Wildfire',247.6],['Hurricane',191.6],['Tornado',126.17],['Landslide',92.58],['Hailstorm',78.21],['Earthquake',27.54],['Tsunami',27.37],['Volcanic eruption',26.36]]}}
+    rows:[['Heatwave',2157.02,1],['Drought',1336.11,1],['Cold wave',1212.6,1],['Flood',309.94],['Wildfire',247.6],['Hurricane',191.6],['Tornado',126.17],['Landslide',92.58],['Hailstorm',78.21],['Earthquake',27.54],['Tsunami',27.37],['Volcanic eruption',26.36]]}},
+ {id:'recipes',title:'What makes people like and save recipes online?',one:'Team project on 10,000+ recipes from eda.ru. My part: the machine learning models.',
+  repo:'recipe-data-analysis',nb:'recipe_analysis.ipynb',
+  data:[['Data file (CSV)','clean_recipe_dataset.csv'],['Source: eda.ru','https://eda.rambler.ru']],
+  question:'Which features of a recipe go together with more likes and saves? And can machine learning fill in missing calories and help people find recipes by meaning, not only by keywords?',
+  dataText:'Team project. More than 10,000 recipes collected by web scraping from the public recipe website eda.ru. One row is one recipe, with 15 columns: calories, proteins, fats, carbohydrates, cuisine, dish type, ingredients, portion size, dietary category, cooking time, likes and dislikes. No missing values after cleaning.',
+  method:['Team: web scraping with requests and BeautifulSoup (the recipe data was stored as JSON inside each page), cleaning, new features such as likes ratio and calories per portion, and hypothesis tests such as t-tests between cuisines.','My part, model 1: a calorie predictor, a regression model that predicts the calories of a recipe from its proteins, fats and carbohydrates, so recipes without a calorie label can get one automatically.','My part, model 2: semantic search with SentenceTransformer, which turns a search query and every recipe into numbers that capture meaning, then returns the recipes with the most similar meaning.'],
+  result:'The calorie predictor explains 96% of the variation in calories (R\u00b2 = 0.96), and fat is the most important input (69% importance). Semantic search finds relevant recipes for everyday searches written in Russian, with top similarity scores from 0.72 to 0.82. The team analysis showed that high-carb comfort food and Italian recipes get more likes (Italian recipes get 36% more likes than Russian ones, p = 0.014).',
+  learned:'I learned that a very high score is expected when the inputs almost define the answer: calories come almost directly from proteins, fats and carbohydrates. I also learned that testing a search system with real queries shows gaps in the data, for example very few drinks, and how to split a project in a team so that my models used the data my teammates collected and cleaned.',
+  chart:{title:'Search by meaning finds relevant recipes',sub:'Similarity score of the top result for three test searches written in Russian (translated here). Closer to 1 means closer in meaning.',
+    axis:'Similarity score of the top result (from 0 to 1, no units)',max:1,ticks:[0,.25,.5,.75,1],fmt:v=>v.toFixed(2),
+    rows:[['Healthy breakfast with eggs',.82,1],['Quick dinner with chicken',.81,1],['Breakfast for children',.72,1]]}}
 ];
 const ext=u=>/^https?:/.test(u);
 const file=(p,f)=>ext(f)?f:GH+p.repo+'/blob/main/'+f;
