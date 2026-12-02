@@ -130,13 +130,15 @@ runs.forEach(({from,to,cells})=>{const h0=campH[from],h1=campH[to];
   cells.forEach(([ri,rj,v],n)=>{const h=Math.round((h0+(h1-h0)*(n+1)/(cells.length+1))*2)/2;
     [[0,0],v?[1,0]:[0,1]].forEach(([a,b])=>{const cell=G[ri+a]?.[rj+b];if(cell&&cell.k!=='camp'&&cell.k!=='water'&&(cell.k!=='path'||(a===0&&b===0))){cell.h=h;cell.k='path'}})})});
 const piste=[];{const pw=[[7,8],[7,16],[14,16]];let [i,j]=[7,7];for(let s=0;s<pw.length;s++){const [ti,tj]=pw[s];while(i!==ti||j!==tj){if(i!==ti)i+=Math.sign(ti-i);else j+=Math.sign(tj-j);piste.push([i,j,i===ti&&s===0?1:0])}}}
-piste.forEach(([i,j,v],n)=>{const h=Math.max(.5,Math.round((campH[3]+(campH[0]-campH[3])*(n+1)/(piste.length+1))*2)/2);
+piste.forEach(([i,j,v],n)=>{const h=Math.max(.5,campH[3]+(campH[0]-campH[3])*(n+1)/(piste.length+1));
   [[0,0],v?[1,0]:[0,1]].forEach(([a,b])=>{const c=G[i+a]?.[j+b];if(c&&c.k!=='camp'&&c.k!=='water'){c.h=h;c.k='piste'}})});
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){const c=G[i][j];c.cliff=[[1,0],[0,1],[-1,0],[0,-1]].some(([a,b])=>{const n=G[i+a]?.[j+b];return n&&Math.abs(n.h-c.h)>=2})}
+const cz=(x,y)=>{let s=0,n=0;for(const [a,b] of [[x-1,y-1],[x,y-1],[x-1,y],[x,y]]){const q=G[a]?.[b];if(q&&q.k==='piste'){s+=q.h;n++}}return s/n};
+const surf=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),c=G[i]?.[j];if(!c)return 0;if(c.k!=='piste')return c.h;const fx=x-i,fy=y-j,a=cz(i,j),b=cz(i+1,j),d=cz(i,j+1),e=cz(i+1,j+1);return a*(1-fx)*(1-fy)+b*fx*(1-fy)+d*(1-fx)*fy+e*fx*fy};
 const objs=[],pins=[];
 camps.forEach(([ci,cj],k)=>{pins.push({x:ci+.5,y:cj+.5,i:k,h:G[ci][cj].h});objs.push({t:k===3?'flag':'tent',x:k===3?ci-.9:ci-.3,y:k===3?cj+.1:cj-.2,h:G[ci][cj].h})});
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){const c=G[i][j];if(c.k==='land'&&c.h<=6&&!c.cliff&&rnd()<.3)objs.push({t:'tree',x:i+.3+rnd()*.4,y:j+.3+rnd()*.4,h:c.h,s:.7+rnd()*.4,apple:false})}
-piste.forEach(([i,j,v],n)=>{if(n%2)return;const c=G[i][j];objs.push({t:'pole',x:v?i+.08:i+.5,y:v?j+.5:j+.08,h:c.h,red:n%4===0});const o=v?G[i+1]?.[j]:G[i]?.[j+1];if(o&&o.k==='piste')objs.push({t:'pole',x:v?i+1.92:i+.5,y:v?j+.5:j+1.92,h:o.h,red:n%4!==0})});
+piste.forEach(([i,j,v],n)=>{if(n%2)return;const c=G[i][j];objs.push({t:'pole',x:v?i+.08:i+.5,y:v?j+.5:j+.08,h:surf(v?i+.08:i+.5,v?j+.5:j+.08),red:n%4===0});const o=v?G[i+1]?.[j]:G[i]?.[j+1];if(o&&o.k==='piste')objs.push({t:'pole',x:v?i+1.92:i+.5,y:v?j+.5:j+1.92,h:surf(v?i+1.92:i+.5,v?j+.5:j+1.92),red:n%4!==0})});
 const walkable=(i,j)=>{const c=G[i]?.[j];return !!c&&(c.k==='path'||c.k==='camp'||c.k==='piste')};
 const cellAt=(x,y)=>[Math.floor(x),Math.floor(y)];
 const me={x:16.5,y:15.5,z:.5,route:[],face:1,walk:0,board:0,ang:0,gon:null,after:null};
@@ -168,8 +170,18 @@ function size(){
 }
 function poly(pts,fill){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
 function topCol(c){if(c.k==='water')return C.water;if(c.k==='piste')return C.snow;if(c.k==='path'||c.k==='camp')return C.sand;if(c.cliff&&c.h>=3)return C.rock;if(c.h>=8)return C.snow;if(c.h>=3.5)return C.alp;return C.grass}
+function slope(i,j,c,top){
+  const z00=cz(i,j),z10=cz(i+1,j),z01=cz(i,j+1),z11=cz(i+1,j+1);
+  const nL=G[i]?.[j+1],nR=G[i+1]?.[j],bL=nL?nL.h:-.9,bR=nR?nR.h:-.9;
+  if(!(nL&&nL.k==='piste')&&bL<Math.max(z01,z11))poly([P(i,j+1,z01),P(i+1,j+1,z11),P(i+1,j+1,bL),P(i,j+1,bL)],sh(C.dirt,.9));
+  if(!(nR&&nR.k==='piste')&&bR<Math.max(z10,z11))poly([P(i+1,j,z10),P(i+1,j+1,z11),P(i+1,j+1,bR),P(i+1,j,bR)],sh(C.dirt,.74));
+  poly([P(i,j,z00),P(i+1,j,z10),P(i+1,j+1,z11),P(i,j+1,z01)],top);
+  ctx.strokeStyle=sh(C.alp,.97);ctx.lineWidth=.8;ctx.beginPath();
+  for(let k=1;k<4;k++){const f=k/4,a=P(i+f,j,z00+(z10-z00)*f),b=P(i+f,j+1,z01+(z11-z01)*f);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke();
+}
 function column(i,j){
   const c=G[i][j],h=c.h,top=topCol(c);
+  if(c.k==='piste'){slope(i,j,c,top);return}
   const nL=j+1<N?G[i][j+1].h:-.9,nR=i+1<N?G[i+1][j].h:-.9;
   if(nL<h){poly([P(i,j+1,h),P(i+1,j+1,h),P(i+1,j+1,nL),P(i,j+1,nL)],sh(C.dirt,.9));const b=Math.min(.18,h-nL);poly([P(i,j+1,h),P(i+1,j+1,h),P(i+1,j+1,h-b),P(i,j+1,h-b)],sh(top,.85))}
   if(nR<h){poly([P(i+1,j,h),P(i+1,j+1,h),P(i+1,j+1,nR),P(i+1,j,nR)],sh(C.dirt,.74));const b=Math.min(.18,h-nR);poly([P(i+1,j,h),P(i+1,j+1,h),P(i+1,j+1,h-b),P(i+1,j,h-b)],sh(top,.7))}
@@ -310,7 +322,7 @@ function frame(t){
     if(!moved)me.route=[];else{me.walk=1;const sx=mx-my;if(Math.abs(sx)>1e-4)me.face=sx>0?1:-1;me.ang=Math.atan2((mx+my)/2,mx-my)}}
   if(me.board&&me.walk&&!still&&me.bx){for(let k=0;k<4;k++)spray.push({x:me.bx+(Math.random()-.5)*u*.5,y:me.by,vx:(Math.random()-.5)*u*3-Math.cos(me.ang)*u*2.5,vy:-u*(1.2+Math.random()*2),r:1.2+Math.random()*2.6,life:1});tracks.push({x:me.bx,y:me.by,d:me.x+me.y,life:1})}
   for(let k=tracks.length-1;k>=0;k--){tracks[k].life-=dt*.18;if(tracks[k].life<=0)tracks.splice(k,1)}
-  {const [ci,cj]=cellAt(me.x,me.y);me.z+=(G[ci][cj].h-me.z)*Math.min(1,dt*(me.board?9:12))}
+  {const [ci,cj]=cellAt(me.x,me.y);me.z+=(surf(me.x,me.y)-me.z)*Math.min(1,dt*(me.board?9:12))}
   if(!me.route.length&&me.after==='gondola'){me.after=null;me.gon=performance.now()}
   near=-1;pins.forEach(p=>{if(Math.hypot(p.x-me.x,p.y-me.y)<1.6)near=p.i});
   if(me.arrive!==undefined&&near===me.arrive){me.arrive=undefined}
