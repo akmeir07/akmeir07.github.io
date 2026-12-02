@@ -9,7 +9,7 @@ const GH='https://github.com/akmeir07/';
 
 /* Mountain camps (the four pins in the hero picture) */
 const stops=[
- {name:'Start: SDU',when:'2024 to 2028',title:'Start: Statistics and Data Science at SDU',text:'Bachelor\'s degree at Suleyman Demirel University in Almaty, graduating in 2028. This is where I learned statistics, probability and Python.',points:['Mathematical statistics and probability theory','Regression analysis','Data analysis in Python with pandas and NumPy'],tags:['Python','pandas','Statistics']},
+ {name:'Start: SDU',when:'2024 to 2028',title:'Start: Statistics and Data Science at SDU',text:'Bachelor\'s degree at SDU University in Almaty, graduating in 2028. This is where I learned statistics, probability and Python.',points:['Mathematical statistics and probability theory','Regression analysis','Data analysis in Python with pandas and NumPy'],tags:['Python','pandas','Statistics']},
  {name:'Projects & certificates',when:'2026',title:'Projects and certificates',text:'Three data projects and two certificates.',points:['What drives a company\'s yearly revenue?','Will a graduate get a job related to their studies?','What drives the cost of climate disasters?','Certificates: Power BI, supervised machine learning'],tags:['Python','scikit-learn','Power BI'],link:['#projects','See my projects']},
  {name:'EPAM',when:'Oct to Dec 2026',title:'EPAM Data Analytics training',text:'Three months of practice, mostly in SQL: writing queries to select, clean and check data.',points:['SQL queries in PostgreSQL','Processing and validating data'],tags:['SQL','PostgreSQL']},
  {name:'Goal: data analyst',when:'Next',title:'Goal: working as a data analyst',text:'My next step is a data analytics internship from January 2027, and then a job where I help a team make decisions with data.',points:['Stored procedures and functions in SQL','Scoring and machine learning models','BI dashboards that teams use every day'],tags:['Open to internships'],link:['#contact','Contact me']}
@@ -40,7 +40,7 @@ $('methods').innerHTML=methods.map(([n,t])=>`<li><b>${esc(n)}</b><span>${esc(t)}
 
 /* Education, experience, certifications */
 const exp=[
- ['Education','Suleyman Demirel University (SDU), Almaty','Bachelor\'s degree, Statistics and Data Science, 2024 to 2028','Courses include statistics, probability and modern regression analysis.'],
+ ['Education','SDU University, Almaty','Bachelor\'s degree, Statistics and Data Science, 2024 to 2028','Courses include statistics, probability and modern regression analysis.'],
  ['Training','EPAM Data Analytics training','October to December 2026','Practice-focused training, mostly in SQL: selecting, cleaning and checking data in PostgreSQL.'],
  ['Certificate','Data Analysis and Visualization with Power BI','2026','Building reports and dashboards from data.'],
  ['Certificate','Supervised Machine Learning: Regression and Classification','2026','Linear and logistic regression and model evaluation.']
